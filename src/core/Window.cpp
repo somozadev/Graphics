@@ -12,7 +12,11 @@ Window::Window(const int width, const int height, const char* title): m_width(wi
         glfwTerminate();
         return;
     }
-
+    int t_width;
+    int t_height;
+    glfwGetFramebufferSize(m_window, &t_width, &t_height);
+    m_width = static_cast<unsigned int>(t_width);
+    m_height = static_cast<unsigned int>(t_height);
     glfwMakeContextCurrent(m_window);
     glfwSetFramebufferSizeCallback(m_window, framebufferSizeCallback);
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
@@ -27,7 +31,7 @@ void Window::initGLFW()
         std::cerr << "Failed to initialize GLFW\n";
         return;
     }
-    //tell glfw what version of opengl is being used 
+    //tell glfw what version of opengl is being used
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     //tell glfw we are using the core profile (only have the modern functions)

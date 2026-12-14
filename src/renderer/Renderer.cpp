@@ -183,7 +183,7 @@ void Renderer::initModels()
 
 void Renderer::initFramebuffer()
 {
-    //quad-mesh 
+    //quad-mesh
     float quadVertices[] = {
 
         -1.0f, 1.0f, 0.0f, 0.0f, 1.0f,
@@ -444,7 +444,7 @@ void Renderer::shadowmapPass()
 
     /*
        *  CUBEMAP SHADOWS FOR POINT LIGHT NOT WORKING CORRECTLY, COMMENTED FOR PERFORMANCE
-    //point lights cubemap-shadowmap -> not working correctly for some reason 
+    //point lights cubemap-shadowmap -> not working correctly for some reason
     glBindFramebuffer(GL_FRAMEBUFFER, m_shadowmap_cubemap_FBO);
     glViewport(0, 0, 512 * m_shadow_resolution, 512 * m_shadow_resolution);
 
@@ -511,7 +511,7 @@ void Renderer::colorPass()
             glEnable(GL_BLEND);  // Activate for transparent objects
             glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         }*/
-        
+
         model->setShaderRef(m_shaders["color_pass"]);
         model->draw(m_shaders["color_pass"]);
     }
@@ -528,7 +528,7 @@ void Renderer::lightPass()
     m_shaders["light_pass"]->setInt("n_spot_lights", m_spot_lights.size()); //WARNING: it's capped to 10
     /*
      *  CUBEMAP SHADOWS FOR POINT LIGHT NOT WORKING CORRECTLY, COMMENTED FOR PERFORMANCE
-     * 
+     *
      * glm::mat4 shadowmap_projection_cubemap = glm::perspective(glm::radians(90.0f), 1.0f, 1.0f, 100.0f);
     //
     // //cubemap shadowmap for point lights
@@ -577,7 +577,7 @@ void Renderer::lightPass()
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, m_shadowmap_texture_FBO);
         m_shaders["light_pass"]->setInt("shadowmap", 1);
-
+        m_shaders["light_pass"]->setInt("point_light_shadowmap", 7);
         for (const auto point_light : m_point_lights)
         {
             point_light->setShaderRef(m_shaders["light_pass"]);
