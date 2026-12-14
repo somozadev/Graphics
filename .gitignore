@@ -1,1 +1,13 @@
+# CMake build trees
+build/
+cmake-build-*/
+out/
+
+# IDEs (Rider/CLion/VS regenerate these from CMakePresets.json)
+.idea/
 .vs/
+*.user
+.DS_Store
+
+# Runtime state
+imgui.ini

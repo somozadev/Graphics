@@ -1,0 +1,22 @@
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cpp,h,hpp,c,glsl}]
+indent_style = space
+indent_size = 4
+
+[{CMakeLists.txt,*.cmake,*.json,*.md}]
+indent_style = space
+indent_size = 4
+
+[external/**]
+# third-party code: never reformat
+charset = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_style = unset
+indent_size = unset
