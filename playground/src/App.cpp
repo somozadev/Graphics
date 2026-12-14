@@ -1,0 +1,109 @@
+#include "App.h"
+
+#include <stdexcept>
+
+#include <GLFW/glfw3.h>
+#include <imgui.h>
+#include <imgui_impl_glfw.h>
+#include <imgui_impl_opengl3.h>
+
+App::App()
+{
+    if (!glfwInit())
+        throw std::runtime_error("Failed to initialize GLFW");
+
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE); // required on macOS, harmless elsewhere
+#ifndef NDEBUG
+    glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_TRUE);  // lets drivers with KHR_debug report errors
+#endif
+
+    m_window = glfwCreateWindow(1280, 720, "Somine Playground", nullptr, nullptr);
+    if (!m_window)
+    {
+        glfwTerminate();
+        throw std::runtime_error("Failed to create a GL 4.1 core window");
+    }
+    glfwMakeContextCurrent(m_window);
+    glfwSwapInterval(1);
+
+    // The renderer works in framebuffer pixels, which differ from window points on HiDPI screens.
+    int fbWidth = 0, fbHeight = 0;
+    glfwGetFramebufferSize(m_window, &fbWidth, &fbHeight);
+
+    somine::RendererDesc desc;
+    desc.loadProc = reinterpret_cast<somine::GLLoadProc>(glfwGetProcAddress);
+    desc.width = fbWidth;
+    desc.height = fbHeight;
+    desc.shaderDir = SOMINE_RENDERER_SHADER_DIR;
+    m_renderer = std::make_unique<somine::Renderer>(desc);
+
+    glfwSetWindowUserPointer(m_window, this);
+    glfwSetFramebufferSizeCallback(m_window, onFramebufferResize);
+
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGui::GetIO().IniFilename = nullptr; // don't drop imgui.ini files around the repo
+    ImGui::StyleColorsDark();
+    ImGui_ImplGlfw_InitForOpenGL(m_window, true);
+    ImGui_ImplOpenGL3_Init("#version 410");
+}
+
+App::~App()
+{
+    // Reverse order of creation; everything owning GL objects goes while the context is alive.
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
+    m_renderer.reset();
+    glfwDestroyWindow(m_window);
+    glfwTerminate();
+}
+
+void App::run()
+{
+    while (!glfwWindowShouldClose(m_window))
+    {
+        glfwPollEvents();
+
+        m_renderer->beginFrame();
+        // M1+: submit meshes and lights here
+        m_renderer->endFrame();
+
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+        drawUi();
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+        glfwSwapBuffers(m_window);
+    }
+}
+
+void App::drawUi()
+{
+    const somine::RendererInfo& info = m_renderer->info();
+    const somine::FrameStats& stats = m_renderer->stats();
+    somine::RenderSettings& settings = m_renderer->settings();
+
+    ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
+    ImGui::Begin("Renderer");
+    ImGui::Text("%s", info.device.c_str());
+    ImGui::Text("OpenGL %s", info.glVersion.c_str());
+    ImGui::Separator();
+    ImGui::Text("Frame (renderer CPU): %.3f ms", stats.cpuFrameMs);
+    ImGui::Text("App: %.1f FPS", ImGui::GetIO().Framerate);
+    ImGui::Separator();
+    ImGui::ColorEdit4("Clear color", &settings.clearColor.x);
+    ImGui::End();
+}
+
+void App::onFramebufferResize(GLFWwindow* window, int width, int height)
+{
+    auto* app = static_cast<App*>(glfwGetWindowUserPointer(window));
+    if (app && app->m_renderer)
+        app->m_renderer->resize(width, height); // the renderer ignores 0x0 (minimized)
+}

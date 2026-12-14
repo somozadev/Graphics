@@ -36,63 +36,63 @@ Renderer::Renderer(Window* window) : m_camera(window) //, m_postProcessingStack(
 void Renderer::initShadersMap()
 {
     m_shaders.insert({
-        "depth_pass", NEW(Shader, "resources/shaders/multipass/forward/depth_pass/vertex_shader.glsl",
-                          "resources/shaders/multipass/forward/depth_pass/fragment_shader.glsl")
+        "depth_pass", NEW(Shader, "legacy/shaders/multipass/forward/depth_pass/vertex_shader.glsl",
+                          "legacy/shaders/multipass/forward/depth_pass/fragment_shader.glsl")
     });
     m_shaders.insert({
-        "stencil_pass", NEW(Shader, "resources/shaders/multipass/forward/stencil_pass/vertex_shader.glsl",
-                            "resources/shaders/multipass/forward/stencil_pass/fragment_shader.glsl")
+        "stencil_pass", NEW(Shader, "legacy/shaders/multipass/forward/stencil_pass/vertex_shader.glsl",
+                            "legacy/shaders/multipass/forward/stencil_pass/fragment_shader.glsl")
     });
     m_shaders.insert({
-        "color_pass", NEW(Shader, "resources/shaders/multipass/forward/color_pass/vertex_shader.glsl",
-                          "resources/shaders/multipass/forward/color_pass/fragment_shader.glsl")
+        "color_pass", NEW(Shader, "legacy/shaders/multipass/forward/color_pass/vertex_shader.glsl",
+                          "legacy/shaders/multipass/forward/color_pass/fragment_shader.glsl")
     });
     m_shaders.insert({
-        "light_pass", NEW(Shader, "resources/shaders/multipass/forward/light_pass/vertex_shader.glsl",
-                          "resources/shaders/multipass/forward/light_pass/fragment_shader.glsl")
+        "light_pass", NEW(Shader, "legacy/shaders/multipass/forward/light_pass/vertex_shader.glsl",
+                          "legacy/shaders/multipass/forward/light_pass/fragment_shader.glsl")
     });
     m_shaders.insert({
         "shadowmap_directional", NEW(
-            Shader, "resources/shaders/multipass/forward/shadowmap_pass/vertex_shader.glsl",
-            "resources/shaders/multipass/forward/shadowmap_pass/fragment_shader.glsl")
+            Shader, "legacy/shaders/multipass/forward/shadowmap_pass/vertex_shader.glsl",
+            "legacy/shaders/multipass/forward/shadowmap_pass/fragment_shader.glsl")
     });
     m_shaders.insert({
         // depth-only pass, identical to the directional one (the spot_lights_shadowmap_pass folder never existed)
         "shadowmap_spotlight", NEW(
-            Shader, "resources/shaders/multipass/forward/shadowmap_pass/vertex_shader.glsl",
-            "resources/shaders/multipass/forward/shadowmap_pass/fragment_shader.glsl")
+            Shader, "legacy/shaders/multipass/forward/shadowmap_pass/vertex_shader.glsl",
+            "legacy/shaders/multipass/forward/shadowmap_pass/fragment_shader.glsl")
     });
     // m_shaders.insert({
     //     "shadowmap_cubemap", NEW(
-    //         Shader, "resources/shaders/multipass/forward/shadowmap_pass/shadowmap_cubemap/vertex_shader.glsl",
-    //         "resources/shaders/multipass/forward/shadowmap_pass/shadowmap_cubemap/fragment_shader.glsl")
+    //         Shader, "legacy/shaders/multipass/forward/shadowmap_pass/shadowmap_cubemap/vertex_shader.glsl",
+    //         "legacy/shaders/multipass/forward/shadowmap_pass/shadowmap_cubemap/fragment_shader.glsl")
     // });
     m_shaders.insert({
-        "grid",NEW(Shader, "resources/shaders/grid/vertex_shader.glsl", "resources/shaders/grid/fragment_shader.glsl")
+        "grid",NEW(Shader, "legacy/shaders/grid/vertex_shader.glsl", "legacy/shaders/grid/fragment_shader.glsl")
     });
     m_shaders.insert({
-        "assimp",NEW(Shader, "resources/shaders/assimp/vertex_shader.glsl",
-                     "resources/shaders/assimp/fragment_shader.glsl")
+        "assimp",NEW(Shader, "legacy/shaders/assimp/vertex_shader.glsl",
+                     "legacy/shaders/assimp/fragment_shader.glsl")
     });
     m_shaders.insert({
-        "fbo",NEW(Shader, "resources/shaders/multipass/TextureFBO/vertex_shader.glsl",
-                  "resources/shaders/multipass/TextureFBO/fragment_shader.glsl")
+        "fbo",NEW(Shader, "legacy/shaders/multipass/TextureFBO/vertex_shader.glsl",
+                  "legacy/shaders/multipass/TextureFBO/fragment_shader.glsl")
     });
     m_shaders.insert({
-        "antialiasing",NEW(Shader, "resources/shaders/antialiasing/vertex_shader.glsl",
-                           "resources/shaders/antialiasing/fragment_shader.glsl")
+        "antialiasing",NEW(Shader, "legacy/shaders/antialiasing/vertex_shader.glsl",
+                           "legacy/shaders/antialiasing/fragment_shader.glsl")
     });
     m_shaders.insert({
-        "dof",NEW(Shader, "resources/shaders/dof/vertex_shader.glsl",
-                  "resources/shaders/dof/fragment_shader.glsl")
+        "dof",NEW(Shader, "legacy/shaders/dof/vertex_shader.glsl",
+                  "legacy/shaders/dof/fragment_shader.glsl")
     });
     m_shaders.insert({
-        "vignette",NEW(Shader, "resources/shaders/vignette/vertex_shader.glsl",
-                       "resources/shaders/vignette/fragment_shader.glsl")
+        "vignette",NEW(Shader, "legacy/shaders/vignette/vertex_shader.glsl",
+                       "legacy/shaders/vignette/fragment_shader.glsl")
     });
     m_shaders.insert({
-        "pixelize",NEW(Shader, "resources/shaders/pixelize/vertex_shader.glsl",
-                       "resources/shaders/pixelize/fragment_shader.glsl")
+        "pixelize",NEW(Shader, "legacy/shaders/pixelize/vertex_shader.glsl",
+                       "legacy/shaders/pixelize/fragment_shader.glsl")
     });
 }
 
@@ -111,43 +111,43 @@ void Renderer::init()
 
 void Renderer::initModels()
 {
-    m_models.emplace_back(NEW(Terrain, 100, 300, 0.30f, "resources/textures/tough_grass.jpg"));
+    m_models.emplace_back(NEW(Terrain, 100, 300, 0.30f, "playground/assets/textures/tough_grass.jpg"));
     Model* terrain = m_models.back();
     terrain->transform->move(0.0f, -2.0f, 0.0f);
     terrain->transform->scale(1.0f, 1.0f, 1.0f);
     terrain->transform->rotate(0.0f, 0.0f, 0.0f);
 
-    m_models.emplace_back(NEW(Model, "resources/models/ar/Ar-47.fbx"));
+    m_models.emplace_back(NEW(Model, "playground/assets/models/ar/Ar-47.fbx"));
     Model* ar47 = m_models.back();
     ar47->transform->move(-8.0f, 0.0f, 0.0f);
     ar47->transform->scale(0.5f, 0.5f, 0.5f);
     ar47->transform->rotate(-90.0f, 0.0f, 0.0f);
 
-    m_models.emplace_back(NEW(Model, "resources/models/backpack/backpack.obj"));
+    m_models.emplace_back(NEW(Model, "playground/assets/models/backpack/backpack.obj"));
     Model* backpack = m_models.back();
     backpack->transform->move(0.0f, 0.0f, 0.0f);
     backpack->transform->scale(0.25f, 0.25f, 0.25f);
     backpack->transform->rotate(0.0f, 0.0f, 0.0f);
 
-    m_models.emplace_back(NEW(Model, "resources/models/cup/coffee_cup_fbx.fbx"));
+    m_models.emplace_back(NEW(Model, "playground/assets/models/cup/coffee_cup_fbx.fbx"));
     Model* cup = m_models.back();
     cup->transform->move(2.0f, 0.0f, 0.0f);
     cup->transform->scale(1.5f, 1.5f, 1.5f);
     cup->transform->rotate(0.0f, 0.0f, 0.0f);
 
-    m_models.emplace_back(NEW(Model, "resources/models/broccoli/broccoli_v3.fbx"));
+    m_models.emplace_back(NEW(Model, "playground/assets/models/broccoli/broccoli_v3.fbx"));
     Model* broccoli = m_models.back();
     broccoli->transform->move(4.0f, 0.0f, 0.0f);
     broccoli->transform->scale(1.5f, 1.5f, 1.5f);
     broccoli->transform->rotate(-90.0f, 0.0f, 0.0f);
 
-    m_models.emplace_back(NEW(Model, "resources/models/house/house.fbx"));
+    m_models.emplace_back(NEW(Model, "playground/assets/models/house/house.fbx"));
     Model* house = m_models.back();
     house->transform->move(0.0f, 0.1f, -2.0f);
     house->transform->scale(5.0f, 5.0f, 5.0f);
     house->transform->rotate(0.0f, 0.0f, 0.0f);
 
-    m_models.emplace_back(NEW(Model, "resources/models/scientist/scientistHIGH.obj"));
+    m_models.emplace_back(NEW(Model, "playground/assets/models/scientist/scientistHIGH.obj"));
     Model* scientist = m_models.back();
     scientist->transform->move(1.0f, 0.0f, 2.0f);
     scientist->transform->scale(1.0f, 1.0f, 1.0f);

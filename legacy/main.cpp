@@ -15,7 +15,7 @@
 
 int main()
 {
-    std::filesystem::current_path(SOMINE_ROOT_DIR); // so "resources/..." resolves from any IDE/terminal
+    std::filesystem::current_path(SOMINE_ROOT_DIR); // paths like "legacy/shaders/..." are relative to the repo root
     ENABLE_MEMORY_LEAK_DETECTION();
     std::cout << "C++ version: " << __cplusplus << std::endl;
 
