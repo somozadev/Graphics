@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <cstring>
+#include <algorithm>
 #include "core/Macros.h"
 #include <stb_image.h>
 
@@ -21,7 +22,7 @@ Model::~Model()
     DELETE(transform, Transform);
 }
 
-Material& Model::GetMaterial() //placeholder 
+Material& Model::GetMaterial() //placeholder
 {
     for (auto& m_material : m_materials)
     {
@@ -33,7 +34,7 @@ Material& Model::GetMaterial() //placeholder
     new_mat.ambient_color = glm::vec3(1.0f, 1.0f, 1.0f);
     new_mat.diffuse_color = glm::vec3(1.0f, 1.0f, 1.0f);
     m_materials.push_back(new_mat);
-    return new_mat;
+    return m_materials.back(); // next call finds it in the loop above, so it's only added once
 }
 
 
@@ -173,7 +174,7 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene)
         textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
         std::vector<Texture> shininessMaps = loadMaterialTextures(material, aiTextureType_SHININESS,
                                                                   "specular_exponent");
-        textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
+        textures.insert(textures.end(), shininessMaps.begin(), shininessMaps.end());
         std::vector<Texture> normalMaps = loadMaterialTextures(material, aiTextureType_HEIGHT, "texture_normal");
         textures.insert(textures.end(), normalMaps.begin(), normalMaps.end());
         std::vector<Texture> heightMaps = loadMaterialTextures(material, aiTextureType_AMBIENT, "texture_height");
@@ -208,6 +209,10 @@ std::vector<Texture> Model::loadMaterialTextures(aiMaterial* mat, aiTextureType 
             // std::cout << str.C_Str() << endl;
             Texture texture;
             texture.id = textureFromFile(str.C_Str(), this->m_directory);
+            if (texture.id == 0)
+            {
+                continue;
+            }
             texture.type = typeName;
             texture.path = str.C_Str();
             textures.push_back(texture);
@@ -221,6 +226,7 @@ std::vector<Texture> Model::loadMaterialTextures(aiMaterial* mat, aiTextureType 
 unsigned Model::textureFromFile(const char* path, const std::string& directory)
 {
     std::string filename = std::string(path);
+    std::replace(filename.begin(), filename.end(), '\\', '/');
     //sometimes the path will be absolute based on the pc that was made the fbx. To fix it:
     bool isAbsolute = (filename.find(":") != std::string::npos) || (filename[0] == '/') || (filename[0] == '\\');
     if (isAbsolute)
@@ -236,50 +242,36 @@ unsigned Model::textureFromFile(const char* path, const std::string& directory)
     std::string fullPath = directory + '/' + filename;
     std::string textureSubdirPath = directory + "/textures/" + filename;
 
-    GLuint textureID;
-    glGenTextures(1, &textureID);
-
     int width, height, nr_components;
     unsigned char* data = stbi_load(fullPath.c_str(), &width, &height, &nr_components, 0);
-
+    if (!data)
+        data = stbi_load(textureSubdirPath.c_str(), &width, &height, &nr_components, 0);
     if (!data)
     {
-        data = stbi_load(textureSubdirPath.c_str(), &width, &height, &nr_components, 0);
-        if (!data)
-        {
-            std::cout << "Texture failed to load at path: " << path << std::endl;
-            stbi_image_free(data);
-            return textureID; // Return an invalid texture ID
-        }
-    }
-
-    if (data)
-    {
-        GLenum format;
-        if (nr_components == 1)
-            format = GL_RED;
-        else if (nr_components == 3)
-            format = GL_RGB;
-        else if (nr_components == 4)
-            format = GL_RGBA;
-
-        glBindTexture(GL_TEXTURE_2D, textureID);
-        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
-        glGenerateMipmap(GL_TEXTURE_2D);
-
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-        stbi_image_free(data);
-        glBindTexture(GL_TEXTURE_2D, 0);
-    }
-    else
-    {
         std::cout << "Texture failed to load at path: " << path << std::endl;
-        stbi_image_free(data);
+        return 0; // caller skips it, so the mesh falls back to the white texture
     }
 
+    GLenum format = GL_RGB;
+    if (nr_components == 1)
+        format = GL_RED;
+    else if (nr_components == 3)
+        format = GL_RGB;
+    else if (nr_components == 4)
+        format = GL_RGBA;
+
+    GLuint textureID;
+    glGenTextures(1, &textureID);
+    glBindTexture(GL_TEXTURE_2D, textureID);
+    glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+    glGenerateMipmap(GL_TEXTURE_2D);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    stbi_image_free(data);
+    glBindTexture(GL_TEXTURE_2D, 0);
     return textureID;
 }

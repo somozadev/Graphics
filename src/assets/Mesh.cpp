@@ -46,9 +46,9 @@ void Mesh::draw(const Shader* shader)
         }
     }
     if (!hasDiffuse) {
-        glActiveTexture(GL_TEXTURE0); 
-        shader->setInt("texture_diffuse1", 0); 
-        glBindTexture(GL_TEXTURE_2D, m_white_texture); 
+        glActiveTexture(GL_TEXTURE0);
+        shader->setInt("texture_diffuse1", 0);
+        glBindTexture(GL_TEXTURE_2D, m_white_texture);
     }
     for (GLuint i = 0; i < m_textures.size(); i++)
     {
@@ -98,7 +98,7 @@ void Mesh::setupMesh()
 
     //right now i have 1 VAO and 1 VBO per mesh, we can change it to be
     // 1 VAO and / or 1 VBO per model, having inside them multiple meshes
-    //it might be a hardware limitation decission, pretty much based on which platform you are targetting 
+    //it might be a hardware limitation decission, pretty much based on which platform you are targetting
 
 
     glEnableVertexAttribArray(0);
@@ -110,4 +110,5 @@ void Mesh::setupMesh()
 
 
     glBindVertexArray(0);
+    createWhiteTexture();
 }

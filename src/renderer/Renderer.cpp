@@ -57,9 +57,10 @@ void Renderer::initShadersMap()
             "resources/shaders/multipass/forward/shadowmap_pass/fragment_shader.glsl")
     });
     m_shaders.insert({
+        // depth-only pass, identical to the directional one (the spot_lights_shadowmap_pass folder never existed)
         "shadowmap_spotlight", NEW(
-            Shader, "resources/shaders/multipass/forward/shadowmap_pass/spot_lights_shadowmap_pass/vertex_shader.glsl",
-            "resources/shaders/multipass/forward/shadowmap_pass/spot_lights_shadowmap_pass/fragment_shader.glsl")
+            Shader, "resources/shaders/multipass/forward/shadowmap_pass/vertex_shader.glsl",
+            "resources/shaders/multipass/forward/shadowmap_pass/fragment_shader.glsl")
     });
     // m_shaders.insert({
     //     "shadowmap_cubemap", NEW(
@@ -399,6 +400,8 @@ void Renderer::shadowmapPass()
     //directional light shadowmap
     glViewport(0, 0, 512 * m_shadow_resolution, 512 * m_shadow_resolution);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, m_shadowmap_FBO);
+    // the spot light loop below re-attaches its own textures to this FBO, so restore the directional one every frame
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, m_shadowmap_texture_FBO, 0);
     glClear(GL_DEPTH_BUFFER_BIT);
     m_shaders["shadowmap_directional"]->use();
 
@@ -577,6 +580,8 @@ void Renderer::lightPass()
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, m_shadowmap_texture_FBO);
         m_shaders["light_pass"]->setInt("shadowmap", 1);
+        // TEMP: samplerCube must not share unit 0 with sampler2D texture_diffuse1 (Apple rejects the draw).
+        // Proper fixed texture units per sampler come with the renderer rewrite.
         m_shaders["light_pass"]->setInt("point_light_shadowmap", 7);
         for (const auto point_light : m_point_lights)
         {
@@ -893,9 +898,11 @@ void Renderer::drawGrid(glm::mat4 projection, glm::mat4 view)
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
     Renderer* renderer = static_cast<Renderer*>(glfwGetWindowUserPointer(window));
+    if (!renderer || width == 0 || height == 0) // 0x0 when minimized: keep the old buffers
+        return;
     renderer->m_window->m_width = width;
     renderer->m_window->m_height = height;
-    if (renderer) renderer->resizeFramebuffer(width, height);
+    renderer->resizeFramebuffer(width, height);
     glViewport(0, 0, width, height);
 }
 

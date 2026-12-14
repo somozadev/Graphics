@@ -5,6 +5,7 @@
 #include <fstream>
 #include <sstream>
 #include <iostream>
+#include <stdexcept>
 #include <GLFW/glfw3.h>
 #include <glm/detail/type_mat.hpp>
 #include <glm/detail/type_mat4x4.hpp>
@@ -50,9 +51,9 @@ Shader::Shader(const char* vertex_path, const char* fragment_path)
         vertex_code = v_shader_stream.str();
         fragment_code= f_shader_stream.str();
     }
-    catch (std::ifstream::failure e)
+    catch (const std::ifstream::failure&)
     {
-        std::cout << "ERROR::SHADER::FILE_NOT_READ" << std::endl;
+        throw std::runtime_error(std::string("Shader file not readable: ") + vertex_path + " / " + fragment_path);
     }
     const char* v_shader_code = vertex_code.c_str();
     const char* f_shader_code = fragment_code.c_str();
@@ -71,7 +72,7 @@ Shader::Shader(const char* vertex_path, const char* fragment_path)
     if(!success)
     {
         glGetShaderInfoLog(vertex, 512, nullptr, log_info);
-        std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << log_info << std::endl;
+        throw std::runtime_error(std::string("Vertex shader compilation failed: ") + vertex_path + "\n" + log_info);
     }
 
     glShaderSource(fragment, 1, &f_shader_code, nullptr);
@@ -81,7 +82,7 @@ Shader::Shader(const char* vertex_path, const char* fragment_path)
     if(!success)
     {
         glGetShaderInfoLog(fragment, 512, nullptr, log_info);
-        std::cout << "ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" << log_info << std::endl;
+        throw std::runtime_error(std::string("Fragment shader compilation failed: ") + fragment_path + "\n" + log_info);
     }
 
 
@@ -93,7 +94,7 @@ Shader::Shader(const char* vertex_path, const char* fragment_path)
     if(!success)
     {
         glGetProgramInfoLog(id, 512, NULL, log_info);
-        std::cout << "ERROR::SHADER::PROGRAM::LINKING_FAILED\n" << log_info << std::endl;
+        throw std::runtime_error(std::string("Shader program linking failed: ") + vertex_path + " / " + fragment_path + "\n" + log_info);
     }
 
     glDeleteShader(vertex);
@@ -127,7 +128,7 @@ void Shader::setVec2(const std::string &name, glm::vec2 value) const
 }
 void Shader::setVec3(const std::string &name, glm::vec3 value) const
 {
-    glUniform3fv(glGetUniformLocation(id, name.c_str()), GL_FALSE, glm::value_ptr(value));
+    glUniform3fv(glGetUniformLocation(id, name.c_str()), 1, glm::value_ptr(value));
 }
 void Shader::setLight(const std::string &colorName, glm::vec3 colorValue,const std::string &ambientName, float ambientValue ) const
 {

@@ -18,26 +18,37 @@ int main()
     std::filesystem::current_path(SOMINE_ROOT_DIR); // so "resources/..." resolves from any IDE/terminal
     ENABLE_MEMORY_LEAK_DETECTION();
     std::cout << "C++ version: " << __cplusplus << std::endl;
+
     Window* window = NEW(Window, 640, 360, "Somine Renderer");
-    Renderer* renderer = NEW(Renderer, window);
+    Renderer* renderer = nullptr;
+    try
+    {
+        renderer = NEW(Renderer, window);
+    }
+    catch (const std::exception& e)
+    {
+        std::cerr << "Fatal: " << e.what() << std::endl;
+        DELETE(window, Window);
+        return 1;
+    }
 
     ImGui::CreateContext();
-    ImGuiIO& io = ImGui::GetIO();
-    (void)io;
     ImGui::StyleColorsDark();
     ImGui_ImplGlfw_InitForOpenGL(window->getGLFWWindow(), true);
     ImGui_ImplOpenGL3_Init("#version 330");
+
+    glfwSwapInterval(0);
     while (!window->shouldClose())
     {
-    glfwSwapInterval(0); 
         window->pollEvents();
         renderer->update();
         window->swapBuffers();
     }
-    ImguiHandler::endWindow();
 
-    glfwTerminate();
-    DELETE(window, Window);
+    // Tear down in reverse order of creation: everything that owns GL objects goes
+    // while the context still exists; the Window destructor terminates GLFW last.
+    ImguiHandler::endWindow(); // ImGui backends + context shutdown
     DELETE(renderer, Renderer);
+    DELETE(window, Window);
     return 0;
 }

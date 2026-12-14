@@ -29,7 +29,7 @@ private:
 
     const float m_sensitivity = 0.1f;
     float m_yaw = -90.0f;
-    float m_pitch;
+    float m_pitch = 0.0f;
     float m_last_x_mouse_pos;
     float m_last_y_mouse_pos;
     glm::mat4 m_view_matrix;
