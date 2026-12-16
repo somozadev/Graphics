@@ -3,8 +3,13 @@
 #include <chrono>
 #include <iostream>
 #include <stdexcept>
+#include <optional>
 
 #include <glad/glad.h>
+
+#include "gl/Buffer.h"
+#include "gl/Program.h"
+#include "gl/VertexArray.h"
 
 namespace somine
 {
@@ -40,6 +45,13 @@ namespace somine
         RendererInfo info;
 
         std::chrono::steady_clock::time_point frameStart;
+
+        //temp geometry for m1
+        std::optional<gl::Buffer> triangleVbo;
+        std::optional<gl::Buffer> triangleEbo;
+        std::optional<gl::VertexArray> triangleVao;
+        std::optional<gl::Program> triangleProgram;
+
     };
 
     Renderer::Renderer(const RendererDesc& desc) : m_impl(std::make_unique<Impl>())
@@ -65,6 +77,21 @@ namespace somine
             glDebugMessageCallback(onGLDebugMessage, nullptr);
         }
 #endif
+        m_impl->triangleProgram.emplace(m_impl->shaderDir + "/triangle.vert", m_impl->shaderDir + "/triangle.frag");
+        constexpr float vertices[] = {
+            -0.5f, -0.5f, 0.0f, //A
+            0.5f, -0.5f, 0.0f, //B
+            0.0f, 0.5f, 0.0f, //C
+        };
+        constexpr unsigned int indices[] = {
+            0, 1, 2,
+        };
+        m_impl->triangleVbo.emplace(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+        m_impl->triangleVao.emplace();
+        m_impl->triangleVao->addAttribute(*m_impl->triangleVbo, 0, 3, 3 * sizeof(float), 0);
+        m_impl->triangleEbo.emplace(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+        m_impl->triangleVao->setIndexBuffer(*m_impl->triangleEbo);
+        std::cout << "Program " << m_impl->triangleProgram->id() << " OK" << std::endl;
     }
 
     Renderer::~Renderer() = default;
@@ -90,6 +117,11 @@ namespace somine
 
     void Renderer::endFrame()
     {
+        m_impl->triangleProgram->use();
+        m_impl->triangleVao->bind();
+        glDrawElements(GL_TRIANGLES, 3, GL_UNSIGNED_INT, nullptr);
+        m_impl->stats.drawCalls++;
+
         const auto elapsed = std::chrono::steady_clock::now() - m_impl->frameStart;
         m_impl->stats.cpuFrameMs = std::chrono::duration<float, std::milli>(elapsed).count();
     }
