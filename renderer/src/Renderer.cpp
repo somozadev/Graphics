@@ -4,6 +4,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <optional>
+#include <utility>
 
 #include <glad/glad.h>
 
@@ -77,7 +78,7 @@ namespace somine
             glDebugMessageCallback(onGLDebugMessage, nullptr);
         }
 #endif
-        m_impl->triangleProgram.emplace(m_impl->shaderDir + "/triangle.vert", m_impl->shaderDir + "/triangle.frag");
+        reloadShaders();
         constexpr float vertices[] = {
             -0.5f, -0.5f, 0.0f, //A
             0.5f, -0.5f, 0.0f, //B
@@ -101,6 +102,15 @@ namespace somine
             return;
         m_impl->width = width;
         m_impl->height = height;
+    }
+
+    void Renderer::reloadShaders()
+    {
+        gl::Program tempProgram {
+          m_impl->shaderDir + "/triangle.vert",
+          m_impl->shaderDir + "/triangle.frag",
+        };
+        m_impl->triangleProgram = std::move(tempProgram);
     }
 
     void Renderer::beginFrame()

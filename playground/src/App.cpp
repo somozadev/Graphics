@@ -99,6 +99,26 @@ void App::drawUi()
     ImGui::Separator();
     ImGui::ColorEdit4("Clear color", &settings.clearColor.x);
     ImGui::ColorEdit4("Triangle color", &settings.triangleColor.x);
+    ImGui::Separator();
+    if (ImGui::Button("Reload Shaders"))
+    {
+        try
+        {
+            m_renderer->reloadShaders();
+            m_shaderReloadSuccess = true;
+            m_shaderReloadMsg = "Shader reload success";
+        }
+        catch (const std::runtime_error& e)
+        {
+            m_shaderReloadSuccess = false;
+            m_shaderReloadMsg = e.what();
+        }
+    }
+    if (!m_shaderReloadMsg.empty())
+    {
+        const ImVec4 color = m_shaderReloadSuccess ? ImVec4(0.3f, 0.9f, 0.4f, 1.0f) : ImVec4(1.0f, 0.3f, 0.3f, 1.0f) ;
+        ImGui::TextColored(color, "%s", m_shaderReloadMsg.c_str());
+    }
     ImGui::End();
 }
 

@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+#include <string>
 
 #include <somine/Renderer.h>
 
@@ -24,4 +25,6 @@ private:
 
     GLFWwindow* m_window = nullptr;
     std::unique_ptr<somine::Renderer> m_renderer;
+    std::string m_shaderReloadMsg;
+    bool m_shaderReloadSuccess = false;
 };

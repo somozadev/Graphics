@@ -38,7 +38,7 @@ namespace somine
         Renderer& operator=(const Renderer&) = delete;
 
         void resize(int width, int height); // pixels; 0x0 (minimized) is ignored
-
+        void reloadShaders();
         void beginFrame(); // M3: will take the camera (view, projection, position)
         void endFrame();   // runs the passes and presents to the currently bound framebuffer
 
