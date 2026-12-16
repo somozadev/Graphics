@@ -9,6 +9,7 @@ namespace somine
     struct RenderSettings
     {
         glm::vec4 clearColor{0.1f, 0.05f, 0.1f, 1.0f};
+        glm::vec4 triangleColor{0.2f, 0.8f, 0.4f, 1.0f}; //temp
     };
 
     // Read-only numbers about the last finished frame.

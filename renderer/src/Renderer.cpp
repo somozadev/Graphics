@@ -91,7 +91,6 @@ namespace somine
         m_impl->triangleVao->addAttribute(*m_impl->triangleVbo, 0, 3, 3 * sizeof(float), 0);
         m_impl->triangleEbo.emplace(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
         m_impl->triangleVao->setIndexBuffer(*m_impl->triangleEbo);
-        std::cout << "Program " << m_impl->triangleProgram->id() << " OK" << std::endl;
     }
 
     Renderer::~Renderer() = default;
@@ -119,6 +118,7 @@ namespace somine
     {
         m_impl->triangleProgram->use();
         m_impl->triangleVao->bind();
+        m_impl->triangleProgram->setV4("u_color", m_impl->settings.triangleColor);
         glDrawElements(GL_TRIANGLES, 3, GL_UNSIGNED_INT, nullptr);
         m_impl->stats.drawCalls++;
 

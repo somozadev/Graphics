@@ -3,7 +3,8 @@
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
-
+#include <utility>
+#include <glm/gtc/type_ptr.hpp>
 
 namespace somine::gl
 {
@@ -86,9 +87,21 @@ namespace somine::gl
         }
     }
 
-    Program::Program(Program&& other) noexcept : m_id(other.m_id)
+    GLint Program::getUniformLocation(const std::string& name)
+    {
+        if (auto it = m_uniformLocations.find(name); it != m_uniformLocations.end())
+        {
+            return it->second;
+        }
+            GLint newUniform = glGetUniformLocation(m_id, name.c_str());
+            m_uniformLocations.emplace(name, newUniform);
+            return newUniform;
+    }
+
+    Program::Program(Program&& other) noexcept : m_id(other.m_id),m_uniformLocations(std::move(other.m_uniformLocations))
     {
         other.m_id = 0;
+        other.m_uniformLocations.clear();
     }
 
     Program& Program::operator=(Program&& other) noexcept
@@ -98,6 +111,8 @@ namespace somine::gl
             glDeleteProgram(m_id);
             m_id = other.m_id;
             other.m_id = 0;
+            m_uniformLocations = std::move(other.m_uniformLocations);
+            other.m_uniformLocations.clear();
         }
         return *this;
     }
@@ -110,5 +125,10 @@ namespace somine::gl
     Program::~Program()
     {
         glDeleteProgram(m_id);
+    }
+
+    void Program::setV4(const std::string& name, const glm::vec4& value)
+    {
+        glUniform4fv(getUniformLocation(name), 1, glm::value_ptr(value));
     }
 }

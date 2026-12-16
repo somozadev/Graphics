@@ -98,6 +98,7 @@ void App::drawUi()
     ImGui::Text("App: %.1f FPS", ImGui::GetIO().Framerate);
     ImGui::Separator();
     ImGui::ColorEdit4("Clear color", &settings.clearColor.x);
+    ImGui::ColorEdit4("Triangle color", &settings.triangleColor.x);
     ImGui::End();
 }
 

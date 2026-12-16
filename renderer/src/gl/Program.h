@@ -1,6 +1,8 @@
 #pragma once
 #include <string>
 #include <glad/glad.h>
+#include <unordered_map>
+#include <glm/vec4.hpp>
 
 namespace somine::gl
 {
@@ -17,8 +19,12 @@ namespace somine::gl
 
         void use() const;
         GLuint id() const { return m_id; }
+
+        void setV4(const std::string& name, const glm::vec4& value);
+    private:
+        GLint getUniformLocation(const std::string& name);
     private:
         GLuint m_id = 0;
-
+        std::unordered_map<std::string, GLint> m_uniformLocations;
     };
 }
