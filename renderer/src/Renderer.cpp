@@ -5,12 +5,14 @@
 #include <stdexcept>
 #include <optional>
 #include <utility>
+#include <cstddef>
 
 #include <glad/glad.h>
 
 #include "gl/Buffer.h"
 #include "gl/Program.h"
 #include "gl/VertexArray.h"
+#include "somine/Types.h"
 
 namespace somine
 {
@@ -79,18 +81,18 @@ namespace somine
         }
 #endif
         reloadShaders();
-        constexpr float vertices[] = {
-            -0.5f, -0.5f, 0.0f, //A
-            0.5f, -0.5f, 0.0f, //B
-            0.0f, 0.5f, 0.0f, //C
+        MeshData triangle;
+        triangle.vertices = {
+        {{-0.5f, -0.5f, 0.0f}},
+        {{ 0.5f, -0.5f, 0.0f}},
+        {{ 0.0f,  0.5f, 0.0f}}
         };
-        constexpr unsigned int indices[] = {
-            0, 1, 2,
-        };
-        m_impl->triangleVbo.emplace(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+        triangle.indices = {0,1,2};
+
+        m_impl->triangleVbo.emplace(GL_ARRAY_BUFFER, triangle.vertices.size() * sizeof(Vertex), triangle.vertices.data(), GL_STATIC_DRAW);
         m_impl->triangleVao.emplace();
-        m_impl->triangleVao->addAttribute(*m_impl->triangleVbo, 0, 3, 3 * sizeof(float), 0);
-        m_impl->triangleEbo.emplace(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+        m_impl->triangleVao->addAttribute(*m_impl->triangleVbo, 0, 3, sizeof(Vertex), offsetof(Vertex, position));
+        m_impl->triangleEbo.emplace(GL_ELEMENT_ARRAY_BUFFER, triangle.indices.size() * sizeof(std::uint32_t), triangle.indices.data(), GL_STATIC_DRAW);
         m_impl->triangleVao->setIndexBuffer(*m_impl->triangleEbo);
     }
 
