@@ -9,10 +9,9 @@
 
 #include <glad/glad.h>
 
-#include "gl/Buffer.h"
 #include "gl/Program.h"
-#include "gl/VertexArray.h"
 #include "somine/Types.h"
+#include "resources/GpuMesh.h"
 
 namespace somine
 {
@@ -50,9 +49,7 @@ namespace somine
         std::chrono::steady_clock::time_point frameStart;
 
         //temp geometry for m1
-        std::optional<gl::Buffer> triangleVbo;
-        std::optional<gl::Buffer> triangleEbo;
-        std::optional<gl::VertexArray> triangleVao;
+        std::optional<GpuMesh> triangleMesh;
         std::optional<gl::Program> triangleProgram;
 
     };
@@ -83,17 +80,14 @@ namespace somine
         reloadShaders();
         MeshData triangle;
         triangle.vertices = {
-        {{-0.5f, -0.5f, 0.0f}},
-        {{ 0.5f, -0.5f, 0.0f}},
-        {{ 0.0f,  0.5f, 0.0f}}
+        {{-0.5f, -0.5f, 0.0f}}, // 0
+        {{ 0.5f, -0.5f, 0.0f}}, // 1
+        {{ 0.5f,  0.5f, 0.0f}}, // 2
+        {{-0.5f, 0.5f, 0.0f}},  // 3
         };
-        triangle.indices = {0,1,2};
+        triangle.indices = {0,1,2,0,2,3};
 
-        m_impl->triangleVbo.emplace(GL_ARRAY_BUFFER, triangle.vertices.size() * sizeof(Vertex), triangle.vertices.data(), GL_STATIC_DRAW);
-        m_impl->triangleVao.emplace();
-        m_impl->triangleVao->addAttribute(*m_impl->triangleVbo, 0, 3, sizeof(Vertex), offsetof(Vertex, position));
-        m_impl->triangleEbo.emplace(GL_ELEMENT_ARRAY_BUFFER, triangle.indices.size() * sizeof(std::uint32_t), triangle.indices.data(), GL_STATIC_DRAW);
-        m_impl->triangleVao->setIndexBuffer(*m_impl->triangleEbo);
+        m_impl->triangleMesh.emplace(triangle);
     }
 
     Renderer::~Renderer() = default;
@@ -129,9 +123,8 @@ namespace somine
     void Renderer::endFrame()
     {
         m_impl->triangleProgram->use();
-        m_impl->triangleVao->bind();
         m_impl->triangleProgram->setV4("u_color", m_impl->settings.triangleColor);
-        glDrawElements(GL_TRIANGLES, 3, GL_UNSIGNED_INT, nullptr);
+        m_impl->triangleMesh->draw();
         m_impl->stats.drawCalls++;
 
         const auto elapsed = std::chrono::steady_clock::now() - m_impl->frameStart;
