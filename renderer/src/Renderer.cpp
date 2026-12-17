@@ -6,6 +6,7 @@
 #include <optional>
 #include <utility>
 #include <cstddef>
+#include <glm/gtc/matrix_transform.hpp>
 
 #include <glad/glad.h>
 
@@ -122,8 +123,12 @@ namespace somine
 
     void Renderer::endFrame()
     {
+        glm::mat4 model (1.0f);
+        model = glm::translate(model, glm::vec3(0.5f, 0.0f, 0.0f));
+
         m_impl->triangleProgram->use();
         m_impl->triangleProgram->setV4("u_color", m_impl->settings.triangleColor);
+        m_impl->triangleProgram->setMat4("u_model", model);
         m_impl->triangleMesh->draw();
         m_impl->stats.drawCalls++;
 

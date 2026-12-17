@@ -3,6 +3,7 @@
 #include <glad/glad.h>
 #include <unordered_map>
 #include <glm/vec4.hpp>
+#include <glm/mat4x4.hpp>
 
 namespace somine::gl
 {
@@ -18,9 +19,11 @@ namespace somine::gl
         Program& operator=(Program&& other) noexcept;
 
         void use() const;
-        GLuint id() const { return m_id; }
+        [[nodiscard]] GLuint id() const { return m_id; }
 
         void setV4(const std::string& name, const glm::vec4& value);
+        void setMat4(const std::string& name, const glm::mat4& value);
+
     private:
         GLint getUniformLocation(const std::string& name);
     private:
