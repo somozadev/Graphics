@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <optional>
 #include <utility>
+#include <vector>
 #include <cstddef>
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -13,6 +14,7 @@
 #include "gl/Program.h"
 #include "somine/Types.h"
 #include "resources/GpuMesh.h"
+#include "frame/DrawCommand.h"
 
 namespace somine
 {
@@ -52,6 +54,8 @@ namespace somine
         //temp geometry for m1
         std::optional<GpuMesh> triangleMesh;
         std::optional<gl::Program> triangleProgram;
+
+        std::vector<DrawCommand> drawQueue;
 
     };
 
@@ -114,6 +118,7 @@ namespace somine
     {
         m_impl->frameStart = std::chrono::steady_clock::now();
         m_impl->stats.drawCalls = 0;
+        m_impl->drawQueue.clear();
 
         const glm::vec4& c = m_impl->settings.clearColor;
         glViewport(0, 0, m_impl->width, m_impl->height);
@@ -121,16 +126,23 @@ namespace somine
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     }
 
+    void Renderer::submit(const glm::mat4& model)
+    {
+        m_impl->drawQueue.push_back(DrawCommand{model});
+    }
+
     void Renderer::endFrame()
     {
-        glm::mat4 model (1.0f);
-        model = glm::translate(model, glm::vec3(0.5f, 0.0f, 0.0f));
 
         m_impl->triangleProgram->use();
         m_impl->triangleProgram->setV4("u_color", m_impl->settings.triangleColor);
-        m_impl->triangleProgram->setMat4("u_model", model);
-        m_impl->triangleMesh->draw();
-        m_impl->stats.drawCalls++;
+
+        for (const DrawCommand& drawCommand : m_impl->drawQueue)
+        {
+            m_impl->triangleProgram->setMat4("u_model", drawCommand.modelMatrix);
+            m_impl->triangleMesh->draw();
+            m_impl->stats.drawCalls++;
+        }
 
         const auto elapsed = std::chrono::steady_clock::now() - m_impl->frameStart;
         m_impl->stats.cpuFrameMs = std::chrono::duration<float, std::milli>(elapsed).count();

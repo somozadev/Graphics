@@ -69,7 +69,7 @@ void App::run()
         glfwPollEvents();
 
         m_renderer->beginFrame();
-        // M1+: submit meshes and lights here
+        m_renderer->submit(m_transform.getMatrix());
         m_renderer->endFrame();
 
         ImGui_ImplOpenGL3_NewFrame();
@@ -93,6 +93,7 @@ void App::drawUi()
     ImGui::Begin("Renderer");
     ImGui::Text("%s", info.device.c_str());
     ImGui::Text("OpenGL %s", info.glVersion.c_str());
+    ImGui::Text("Draw calls: %u", stats.drawCalls);
     ImGui::Separator();
     ImGui::Text("Frame (renderer CPU): %.3f ms", stats.cpuFrameMs);
     ImGui::Text("App: %.1f FPS", ImGui::GetIO().Framerate);
