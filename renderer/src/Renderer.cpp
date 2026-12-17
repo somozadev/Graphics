@@ -57,6 +57,8 @@ namespace somine
 
         std::vector<DrawCommand> drawQueue;
 
+        CameraData camera;
+
     };
 
     Renderer::Renderer(const RendererDesc& desc) : m_impl(std::make_unique<Impl>())
@@ -114,11 +116,12 @@ namespace somine
         m_impl->triangleProgram = std::move(tempProgram);
     }
 
-    void Renderer::beginFrame()
+    void Renderer::beginFrame(const CameraData& camera)
     {
         m_impl->frameStart = std::chrono::steady_clock::now();
         m_impl->stats.drawCalls = 0;
         m_impl->drawQueue.clear();
+        m_impl->camera = camera;
 
         const glm::vec4& c = m_impl->settings.clearColor;
         glViewport(0, 0, m_impl->width, m_impl->height);
@@ -136,6 +139,8 @@ namespace somine
 
         m_impl->triangleProgram->use();
         m_impl->triangleProgram->setV4("u_color", m_impl->settings.triangleColor);
+        m_impl->triangleProgram->setMat4("u_view",m_impl->camera.view);
+        m_impl->triangleProgram->setMat4("u_projection",m_impl->camera.projection);
 
         for (const DrawCommand& drawCommand : m_impl->drawQueue)
         {

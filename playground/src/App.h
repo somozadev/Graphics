@@ -5,6 +5,7 @@
 #include <somine/Renderer.h>
 
 #include "scene/Transform.h"
+#include "scene/Camera.h"
 
 struct GLFWwindow;
 
@@ -28,6 +29,7 @@ private:
     GLFWwindow* m_window = nullptr;
     std::unique_ptr<somine::Renderer> m_renderer;
     playground::Transform m_transform;
+    playground::Camera m_camera;
     std::string m_shaderReloadMsg;
     bool m_shaderReloadSuccess = false;
 };

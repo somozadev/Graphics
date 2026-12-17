@@ -2,8 +2,9 @@
 #include <memory>
 #include <string>
 
-#include <somine/RenderSettings.h>
 #include <glm/mat4x4.hpp>
+#include <somine/RenderSettings.h>
+#include <somine/Types.h>
 
 namespace somine
 {
@@ -40,7 +41,7 @@ namespace somine
 
         void resize(int width, int height); // pixels; 0x0 (minimized) is ignored
         void reloadShaders();
-        void beginFrame(); // M3: will take the camera (view, projection, position)
+        void beginFrame(const CameraData &camera); // M3: will take the camera (view, projection, position)
         void submit(const glm::mat4& modelMatrix);
         void endFrame();   // runs the passes and presents to the currently bound framebuffer
 

@@ -68,7 +68,21 @@ void App::run()
     {
         glfwPollEvents();
 
-        m_renderer->beginFrame();
+        int width, height;
+        glfwGetFramebufferSize(m_window, &width, &height);
+        if (width <= 0 || height <= 0)
+        {
+            continue;
+        }
+
+        const float aspectRatio = static_cast<float>(width) / static_cast<float>(height);
+        somine::CameraData cameraData;
+
+        cameraData.view = m_camera.getViewMatrix();
+        cameraData.projection = m_camera.getProjectionMatrix(aspectRatio);
+        cameraData.position = m_camera.position;
+
+        m_renderer->beginFrame(cameraData);
         m_renderer->submit(m_transform.getMatrix());
         m_renderer->endFrame();
 
