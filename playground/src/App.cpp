@@ -99,6 +99,16 @@ void App::drawUi()
     ImGui::Separator();
     ImGui::ColorEdit4("Clear color", &settings.clearColor.x);
     ImGui::ColorEdit4("Triangle color", &settings.triangleColor.x);
+    if (ImGui::CollapsingHeader("Transform", ImGuiTreeNodeFlags_DefaultOpen))
+    {
+        ImGui::DragFloat3("Position", &m_transform.position.x, 0.01f);
+        ImGui::DragFloat3("Rotation", &m_transform.rotation.x, 0.5f);
+        ImGui::DragFloat3("Scale", &m_transform.scale.x, 0.01f, 0.01f,10.0f);
+    }
+    if (ImGui::Button("Reset transform"))
+    {
+        m_transform = {};
+    }
     ImGui::Separator();
     if (ImGui::Button("Reload Shaders"))
     {

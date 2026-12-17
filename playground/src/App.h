@@ -4,6 +4,8 @@
 
 #include <somine/Renderer.h>
 
+#include "scene/Transform.h"
+
 struct GLFWwindow;
 
 // The playground application: owns the window, the GL context, input and the debug UI,
@@ -25,6 +27,7 @@ private:
 
     GLFWwindow* m_window = nullptr;
     std::unique_ptr<somine::Renderer> m_renderer;
+    playground::Transform m_transform;
     std::string m_shaderReloadMsg;
     bool m_shaderReloadSuccess = false;
 };
