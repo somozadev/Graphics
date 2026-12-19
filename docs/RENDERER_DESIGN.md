@@ -17,7 +17,7 @@ Goal: a self-contained OpenGL renderer library that a future engine can link and
 | Pipeline | **Forward**, HDR (RGBA16F) target, tonemap at the end | Same feature set as today but correct. Pass structure leaves room for deferred/clustered later. |
 | Shading model | Blinn-Phong first (port of the fixed formula), PBR metallic/roughness later | The models already ship metallic/roughness maps; PBR is a natural next step once the base works. |
 
-## 2. Repository layout
+## 2. Planned repository layout
 
 ```
 Graphics/
@@ -56,7 +56,10 @@ Graphics/
 Dependency rule: `playground` → `somine_renderer` → (glad, glm). Never the other way.
 Inside the library: `passes` → `frame`, `resources` → `gl`.
 
-## 3. Public API (first version)
+## 3. Proposed API for later milestones
+
+See [the current frame](ARCHITECTURE.md#current-frame-m1) for the working M1 API.
+The following sketch includes future materials, lights and resource management.
 
 ```cpp
 namespace somine {
@@ -66,7 +69,7 @@ using GLLoadProc = void* (*)(const char* name);   // e.g. glfwGetProcAddress
 struct RendererDesc {
     GLLoadProc  loadProc;          // host owns the window/context; renderer only loads GL functions
     int         width, height;     // framebuffer size in PIXELS
-    const char* shaderDir;         // where renderer/shaders lives (until shaders are embedded)
+    std::string shaderDir;         // where renderer/shaders lives (until shaders are embedded)
 };
 
 class Renderer {
@@ -103,7 +106,7 @@ public:
 Lights are plain data (position, direction, color, intensity, range, cone angles, castsShadows).
 Direction is a **vector**, never Euler angles; the playground converts its gizmo rotation to a vector.
 
-## 4. Inside the frame
+## 4. Planned frame pipeline
 
 ```
 beginFrame        -> camera UBO (binding 0)
@@ -132,13 +135,14 @@ GL errors are checked after each pass in debug builds (KHR_debug output where th
 
 ## 5. Milestones
 
-Each one ends with something visible in the playground. `legacy` stays runnable for comparison.
+`legacy` stays runnable for comparison.
 
 | # | Milestone | Done when |
 |---|---|---|
 | M0 | Skeleton: move `src/` to `legacy/`; create `renderer/` + `playground/` targets; regenerate glad for GL 4.1 core; playground opens a GLFW window and the renderer clears it | Both targets build on mac + Windows; playground shows a clear color |
-| M1 | `gl/` RAII layer + `Program` with uniform cache + hot reload; first `submit` of a hard-coded cube | Cube on screen; editing a shader + reload updates it live |
-| M2 | Resources: `MeshData`/`ImageData`/`MaterialDesc`, handle pools; `AssimpImporter` in playground | Current demo scene loads, unlit textured, objects in the right place |
+| M1 | `gl/` RAII layer + `Program` with uniform cache + hot reload; indexed meshes, camera, transforms and debug panel | Cube on screen; editing a shader + reload updates it live |
+| M1.5 | Validate mesh inputs and frame order, guard camera math and buffer ranges, adapt the GL loader, document GL state ownership | CPU tests pass and the cube, debug controls and shader reload still work |
+| M2 | Resources: `ImageData`/`MaterialDesc`, handle pools; `AssimpImporter` in playground | Current demo scene loads, unlit textured, objects in the right place |
 | M3 | Camera + lights UBOs, world-space Blinn-Phong, directional + point + spot | Lighting matches between rotated and unrotated models |
 | M4 | HDR target, tonemap, PostFx chain (port FXAA, DOF, vignette, pixelize) | All four effects toggle from ImGui, FXAA last |
 | M5 | Shadows: directional, spot (array), point (cube array), PCF with `textureSize` | All three light types cast shadows |

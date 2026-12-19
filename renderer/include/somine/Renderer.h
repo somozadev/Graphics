@@ -5,6 +5,7 @@
 #include <glm/mat4x4.hpp>
 #include <somine/RenderSettings.h>
 #include <somine/Types.h>
+#include <somine/Handles.h>
 
 namespace somine
 {
@@ -29,7 +30,7 @@ namespace somine
     // Public entry point of the renderer library. This header and the ones it includes are
     // everything an engine sees: no GL types, no window, no file formats.
     //
-    // Per frame:   beginFrame()  ->  submit(...) (from M1)  ->  endFrame()
+    // Per frame:   beginFrame(camera)  ->  submit(mesh, model) zero or more times  ->  endFrame()
     class Renderer
     {
     public:
@@ -39,11 +40,12 @@ namespace somine
         Renderer(const Renderer&) = delete;
         Renderer& operator=(const Renderer&) = delete;
 
+        [[nodiscard]] MeshHandle createMesh(const MeshData& data);
         void resize(int width, int height); // pixels; 0x0 (minimized) is ignored
         void reloadShaders();
-        void beginFrame(const CameraData &camera); // M3: will take the camera (view, projection, position)
-        void submit(const glm::mat4& modelMatrix);
-        void endFrame();   // runs the passes and presents to the currently bound framebuffer
+        void beginFrame(const CameraData& camera);
+        void submit(MeshHandle mesh, const glm::mat4& modelMatrix);
+        void endFrame();   // draws to the bound framebuffer. The host swaps buffers.
 
         RenderSettings& settings();
         const FrameStats& stats() const;

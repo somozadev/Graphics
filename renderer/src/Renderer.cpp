@@ -37,6 +37,30 @@ namespace somine
             const auto* text = reinterpret_cast<const char*>(glGetString(name));
             return text ? text : "";
         }
+
+        void applyDebugSettings(const DebugSettings& settings)
+        {
+            if (settings.depthTest)
+                glEnable(GL_DEPTH_TEST);
+            else
+                glDisable(GL_DEPTH_TEST);
+
+            glDepthFunc(GL_LESS);
+            glDepthMask(GL_TRUE);
+
+            if (settings.faceCulling)
+                glEnable(GL_CULL_FACE);
+            else
+                glDisable(GL_CULL_FACE);
+
+            glCullFace(GL_BACK);
+            glFrontFace(GL_CCW);
+
+            if (settings.wireframe)
+                glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+            else
+                glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+        }
     }
 
     struct Renderer::Impl
@@ -51,9 +75,9 @@ namespace somine
 
         std::chrono::steady_clock::time_point frameStart;
 
-        //temp geometry for m1
-        std::optional<GpuMesh> triangleMesh;
-        std::optional<gl::Program> triangleProgram;
+        // Shared by all draws until materials arrive in M2. geometry for m1
+        std::vector<GpuMesh> meshes;
+        std::optional<gl::Program> unlitProgram;
 
         std::vector<DrawCommand> drawQueue;
 
@@ -85,19 +109,16 @@ namespace somine
         }
 #endif
         reloadShaders();
-        MeshData triangle;
-        triangle.vertices = {
-        {{-0.5f, -0.5f, 0.0f}}, // 0
-        {{ 0.5f, -0.5f, 0.0f}}, // 1
-        {{ 0.5f,  0.5f, 0.0f}}, // 2
-        {{-0.5f, 0.5f, 0.0f}},  // 3
-        };
-        triangle.indices = {0,1,2,0,2,3};
-
-        m_impl->triangleMesh.emplace(triangle);
     }
 
     Renderer::~Renderer() = default;
+
+    MeshHandle Renderer::createMesh(const MeshData& data)
+    {
+        m_impl->meshes.emplace_back(data);
+        MeshHandle meshHandle{static_cast<std::uint32_t>(m_impl->meshes.size() - 1)};
+        return meshHandle;
+    }
 
     void Renderer::resize(int width, int height)
     {
@@ -110,10 +131,10 @@ namespace somine
     void Renderer::reloadShaders()
     {
         gl::Program tempProgram {
-          m_impl->shaderDir + "/triangle.vert",
-          m_impl->shaderDir + "/triangle.frag",
+          m_impl->shaderDir + "/unlit.vert",
+          m_impl->shaderDir + "/unlit.frag",
         };
-        m_impl->triangleProgram = std::move(tempProgram);
+        m_impl->unlitProgram = std::move(tempProgram);
     }
 
     void Renderer::beginFrame(const CameraData& camera)
@@ -125,27 +146,34 @@ namespace somine
 
         const glm::vec4& c = m_impl->settings.clearColor;
         glViewport(0, 0, m_impl->width, m_impl->height);
+        applyDebugSettings(m_impl->settings.debug);
+
         glClearColor(c.r, c.g, c.b, c.a);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     }
 
-    void Renderer::submit(const glm::mat4& model)
+    void Renderer::submit(MeshHandle mesh, const glm::mat4& model)
     {
-        m_impl->drawQueue.push_back(DrawCommand{model});
+        if(!mesh.isValid() || mesh.index >= m_impl->meshes.size())
+        {
+            throw std::invalid_argument("Invalid MeshHandle");
+        }
+        m_impl->drawQueue.push_back(DrawCommand{mesh, model});
     }
 
     void Renderer::endFrame()
     {
 
-        m_impl->triangleProgram->use();
-        m_impl->triangleProgram->setV4("u_color", m_impl->settings.triangleColor);
-        m_impl->triangleProgram->setMat4("u_view",m_impl->camera.view);
-        m_impl->triangleProgram->setMat4("u_projection",m_impl->camera.projection);
+        m_impl->unlitProgram->use();
+        m_impl->unlitProgram->setVec4("u_color", m_impl->settings.unlitColor);
+        m_impl->unlitProgram->setMat4("u_view",m_impl->camera.view);
+        m_impl->unlitProgram->setMat4("u_projection",m_impl->camera.projection);
+        m_impl->unlitProgram->setBool("u_debugFaceColors", m_impl->settings.debug.faceColors);
 
         for (const DrawCommand& drawCommand : m_impl->drawQueue)
         {
-            m_impl->triangleProgram->setMat4("u_model", drawCommand.modelMatrix);
-            m_impl->triangleMesh->draw();
+            m_impl->unlitProgram->setMat4("u_model", drawCommand.modelMatrix);
+            m_impl->meshes[drawCommand.mesh.index].draw();
             m_impl->stats.drawCalls++;
         }
 

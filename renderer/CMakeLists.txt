@@ -17,11 +17,6 @@ target_link_libraries(somine_renderer
     PRIVATE glad    # GL never leaks into the public headers
 )
 
-# Default location of the renderer's shaders, available to hosts so they can fill
-# RendererDesc::shaderDir. Goes away once shaders are embedded in the library.
-target_compile_definitions(somine_renderer PUBLIC
-    SOMINE_RENDERER_SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/shaders")
-
 if(APPLE)
     target_compile_definitions(somine_renderer PRIVATE GL_SILENCE_DEPRECATION)
 endif()

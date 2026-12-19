@@ -15,12 +15,16 @@ Targets:
 Both executables find their files through absolute paths baked in at configure time, so they run
 correctly from any IDE or terminal without setting a working directory.
 
-## Rider (Windows and macOS)
+## CLion and Rider (Windows and macOS)
 
 1. *File → Open…* and pick the **repo root** (the folder with `CMakeLists.txt`); open it as a CMake project.
-2. Rider reads `CMakePresets.json`: enable the preset for your OS (`mac` or `windows`) in
+2. The IDE reads `CMakePresets.json`: enable the preset for your OS (`mac` or `windows`) in
    *Settings → Build, Execution, Deployment → CMake* if it isn't already.
 3. Pick the `playground` (or `legacy`) run configuration and Run/Debug.
+
+The renderer and playground discover files under their source directories with
+`GLOB_RECURSE CONFIGURE_DEPENDS`. Skip adding individual files to the target in the IDE.
+If CLion misses an internal include, use *Tools → CMake → Reload CMake Project*.
 
 ## macOS (terminal)
 
@@ -44,5 +48,5 @@ Requirements: Visual Studio 2022 with "Desktop development with C++".
 
 - macOS supports OpenGL up to 4.1 core, which is the renderer's target. The Apple driver is stricter than
   NVIDIA's and has no `KHR_debug`; on Windows debug builds the renderer prints driver messages via `KHR_debug`.
-- Shaders are read at runtime: editing one only needs a restart (hot reload arrives in M1).
+- Edit [the unlit shaders](renderer/shaders/README.md) and click **Reload Shaders** in the playground. A failed reload keeps the last working program.
 - `compile_commands.json` is written to `build/mac` (`.clangd` points there).

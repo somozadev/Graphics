@@ -21,9 +21,9 @@ namespace somine::gl
         void use() const;
         [[nodiscard]] GLuint id() const { return m_id; }
 
-        void setV4(const std::string& name, const glm::vec4& value);
+        void setVec4(const std::string& name, const glm::vec4& value);
         void setMat4(const std::string& name, const glm::mat4& value);
-
+        void setBool(const std::string& name, bool value);
     private:
         GLint getUniformLocation(const std::string& name);
     private:

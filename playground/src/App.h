@@ -29,6 +29,8 @@ private:
     GLFWwindow* m_window = nullptr;
     std::unique_ptr<somine::Renderer> m_renderer;
     playground::Transform m_transform;
+    somine::MeshHandle m_cube;
+    somine::MeshHandle m_quad;
     playground::Camera m_camera;
     std::string m_shaderReloadMsg;
     bool m_shaderReloadSuccess = false;

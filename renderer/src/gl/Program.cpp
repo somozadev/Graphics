@@ -127,7 +127,7 @@ namespace somine::gl
         glDeleteProgram(m_id);
     }
 
-    void Program::setV4(const std::string& name, const glm::vec4& value)
+    void Program::setVec4(const std::string& name, const glm::vec4& value)
     {
         glUniform4fv(getUniformLocation(name), 1, glm::value_ptr(value));
     }
@@ -135,5 +135,10 @@ namespace somine::gl
     void Program::setMat4(const std::string& name, const glm::mat4& value)
     {
         glUniformMatrix4fv(getUniformLocation(name), 1, GL_FALSE, glm::value_ptr(value));
+    }
+
+    void Program::setBool(const std::string& name, bool value)
+    {
+        glUniform1i(getUniformLocation(name), value ? 1 : 0);
     }
 }

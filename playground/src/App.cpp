@@ -7,6 +7,8 @@
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
 
+#include "geometry/Primitives.h"
+
 App::App()
 {
     if (!glfwInit())
@@ -39,6 +41,9 @@ App::App()
     desc.height = fbHeight;
     desc.shaderDir = SOMINE_RENDERER_SHADER_DIR;
     m_renderer = std::make_unique<somine::Renderer>(desc);
+
+    m_quad = m_renderer->createMesh(playground::geometry::createQuad());
+    m_cube = m_renderer->createMesh(playground::geometry::createCube());
 
     glfwSetWindowUserPointer(m_window, this);
     glfwSetFramebufferSizeCallback(m_window, onFramebufferResize);
@@ -83,7 +88,7 @@ void App::run()
         cameraData.position = m_camera.position;
 
         m_renderer->beginFrame(cameraData);
-        m_renderer->submit(m_transform.getMatrix());
+        m_renderer->submit(m_cube, m_transform.getMatrix());
         m_renderer->endFrame();
 
         ImGui_ImplOpenGL3_NewFrame();
@@ -112,8 +117,31 @@ void App::drawUi()
     ImGui::Text("Frame (renderer CPU): %.3f ms", stats.cpuFrameMs);
     ImGui::Text("App: %.1f FPS", ImGui::GetIO().Framerate);
     ImGui::Separator();
+    if (ImGui::CollapsingHeader("Camera"))
+    {
+        ImGui::DragFloat3("Position##Camera", &m_camera.position.x, 0.05f);
+        ImGui::DragFloat3("Target##Camera", &m_camera.target.x, 0.05f);
+        ImGui::DragFloat("Fov##Camera", &m_camera.fov,  1.0f,10,160);
+        ImGui::DragFloat("Near plane##Camera", &m_camera.nearPlane,  0.05f, 0.01f, m_camera.farPlane - 0.01f);
+        ImGui::DragFloat("Far plane##Camera", &m_camera.farPlane,   0.05f, m_camera.nearPlane + 0.01f,1000);
+        if(ImGui::Button("Reset##Camera"))
+        {
+            m_camera = {};
+        }
+    }
+    if (ImGui::CollapsingHeader("Render Debug", ImGuiTreeNodeFlags_DefaultOpen))
+    {
+        ImGui::Checkbox("Depth testing", &settings.debug.depthTest);
+        ImGui::Checkbox("Face culling", &settings.debug.faceCulling);
+        ImGui::Checkbox("Wireframe", &settings.debug.wireframe);
+        ImGui::Checkbox("Face colors", &settings.debug.faceColors);
+        if (ImGui::Button("Reset debug"))
+        {
+            settings.debug = {};
+        }
+    }
     ImGui::ColorEdit4("Clear color", &settings.clearColor.x);
-    ImGui::ColorEdit4("Triangle color", &settings.triangleColor.x);
+    ImGui::ColorEdit4("Object color", &settings.unlitColor.x);
     if (ImGui::CollapsingHeader("Transform", ImGuiTreeNodeFlags_DefaultOpen))
     {
         ImGui::DragFloat3("Position", &m_transform.position.x, 0.01f);

@@ -7,9 +7,10 @@ file(GLOB_RECURSE PLAYGROUND_SOURCES CONFIGURE_DEPENDS
 add_executable(playground ${PLAYGROUND_SOURCES})
 
 target_include_directories(playground PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(playground PRIVATE somine::renderer glfw imgui)   # M2: + assimp, stb
+target_link_libraries(playground PRIVATE somine::renderer imgui glfw)   # M2: + assimp, stb
 
 target_compile_definitions(playground PRIVATE
+    SOMINE_RENDERER_SHADER_DIR="$<TARGET_PROPERTY:somine_renderer,SOURCE_DIR>/shaders"
     PLAYGROUND_ASSETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets")
 
 if(APPLE)
