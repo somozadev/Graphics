@@ -46,6 +46,7 @@ namespace somine
         void beginFrame(const CameraData& camera);
         void submit(MeshHandle mesh, const glm::mat4& modelMatrix);
         void endFrame();   // draws to the bound framebuffer. The host swaps buffers.
+        void cancelFrame() noexcept;
 
         RenderSettings& settings();
         const FrameStats& stats() const;

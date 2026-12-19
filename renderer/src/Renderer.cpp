@@ -15,6 +15,7 @@
 #include "somine/Types.h"
 #include "resources/GpuMesh.h"
 #include "frame/DrawCommand.h"
+#include "resources/MeshValidation.h"
 
 namespace somine
 {
@@ -83,6 +84,14 @@ namespace somine
 
         CameraData camera;
 
+        enum class FrameState
+        {
+            Idle,
+            Recording,
+        };
+
+        FrameState frameState = FrameState::Idle;
+
     };
 
     Renderer::Renderer(const RendererDesc& desc) : m_impl(std::make_unique<Impl>())
@@ -115,6 +124,7 @@ namespace somine
 
     MeshHandle Renderer::createMesh(const MeshData& data)
     {
+        validateMeshData(data);
         m_impl->meshes.emplace_back(data);
         MeshHandle meshHandle{static_cast<std::uint32_t>(m_impl->meshes.size() - 1)};
         return meshHandle;
@@ -139,9 +149,12 @@ namespace somine
 
     void Renderer::beginFrame(const CameraData& camera)
     {
+        if (m_impl->frameState != Impl::FrameState::Idle)
+        {
+            throw std::logic_error("Renderer::beginFrame: a frame is already active");
+        }
         m_impl->frameStart = std::chrono::steady_clock::now();
         m_impl->stats.drawCalls = 0;
-        m_impl->drawQueue.clear();
         m_impl->camera = camera;
 
         const glm::vec4& c = m_impl->settings.clearColor;
@@ -150,10 +163,15 @@ namespace somine
 
         glClearColor(c.r, c.g, c.b, c.a);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        m_impl->frameState = Impl::FrameState::Recording;
     }
 
     void Renderer::submit(MeshHandle mesh, const glm::mat4& model)
     {
+        if (m_impl->frameState != Impl::FrameState::Recording)
+        {
+            throw std::logic_error("Renderer::submit: no active frame");
+        }
         if(!mesh.isValid() || mesh.index >= m_impl->meshes.size())
         {
             throw std::invalid_argument("Invalid MeshHandle");
@@ -163,6 +181,20 @@ namespace somine
 
     void Renderer::endFrame()
     {
+        if (m_impl->frameState != Impl::FrameState::Recording)
+        {
+            throw std::logic_error("Renderer::endFrame: no active frame");
+        }
+
+        struct FrameGuard
+        {
+            Renderer& renderer;
+            ~FrameGuard()
+            {
+                renderer.cancelFrame();
+            }
+        };
+        FrameGuard guard{*this};
 
         m_impl->unlitProgram->use();
         m_impl->unlitProgram->setVec4("u_color", m_impl->settings.unlitColor);
@@ -179,6 +211,12 @@ namespace somine
 
         const auto elapsed = std::chrono::steady_clock::now() - m_impl->frameStart;
         m_impl->stats.cpuFrameMs = std::chrono::duration<float, std::milli>(elapsed).count();
+    }
+
+    void Renderer::cancelFrame() noexcept
+    {
+        m_impl->drawQueue.clear();
+        m_impl->frameState = Impl::FrameState::Idle;
     }
 
     RenderSettings& Renderer::settings() { return m_impl->settings; }
